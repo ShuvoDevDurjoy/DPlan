@@ -1,9 +1,9 @@
 //now implement this task adding and getting functionality 
 //i am giving you the schema for this 
 
-import connectDB from "@/db/connection";
-import Milestone from "@/models/milestone";
-import Task from "@/models/task";
+import connectDB from "@/db/supabase_connection";
+import Milestone from "@/models/milestone.model";
+import Task from "@/models/task.model";
 import mongoose from "mongoose";
 import { isValid } from "@/validations/check";
 import { isDate } from "util/types";

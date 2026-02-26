@@ -44,9 +44,9 @@ const page = () => {
     }
   };
 
-  useEffect(() => {
-    const result = fetchMonthlyStats(monthSelected);
-  }, [montly_plan_stats, monthSelected]);
+  // useEffect(() => {
+  //   const result = fetchMonthlyStats(monthSelected);
+  // }, [montly_plan_stats, monthSelected]);
 
   return (
     <div className="w-full h-full flex flex-col gap-3 bg-linear-to-br from-gray-50 via-white to-blue-50 overflow-y-auto custom-scrollbar">
@@ -64,10 +64,10 @@ const page = () => {
 
       {/* Main Content */}
       <div className="flex-1 px-3 pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 max-w-7xl mx-auto">
+        <div className="overflow-hidden grid grid-cols-1 grid-rows-2 lg:grid-cols-2 gap-3 max-w-7xl mx-auto">
           {/* Left Column - Calendar */}
-          <div className="flex flex-col">
-            <div className="flex items-center gap-3">
+          <div className="flex rounded-2xl col-start-1 col-end-2 row-start-1 row-end-3 bg-linear-to-r from-pink-600 via-purple-600 to-purple-500 flex-col">
+            <div className="flex items-center gap-3 p-3">
               <div className="p-3 bg-linear-to-br from-blue-500 to-blue-600 rounded-xl text-white shadow-lg">
                 <MdCalendarMonth size={24} />
               </div>
@@ -78,7 +78,7 @@ const page = () => {
                 </p>
               </div>
             </div>
-            <div className="flex-1 bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-2xl transition-shadow duration-300">
+            <div className="flex-1 bg-white shadow-lg overflow-hidden border border-gray-100 hover:shadow-2xl transition-shadow duration-300">
               <Calender
                 monthSelected={monthSelected}
                 setMonthSelected={setMonthSelected}
@@ -87,17 +87,15 @@ const page = () => {
           </div>
 
           {/* Right Column - Analytics */}
-          <div className="flex flex-col gap-3">
-            {/* Analytics Cards */}
-            <div>
-              <AnalyticsCards chartData={chartData} />
-            </div>
+          {/* Analytics Cards */}
+          <div className="col-start-2 col-end-3 row-start-1 row-end-2 h-full">
+            <AnalyticsCards chartData={chartData} />
+          </div>
 
-            {/* Charts */}
-            <div className="flex-1">
-              <div className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-2xl transition-shadow duration-300 p-3">
-                <DailyAnalytics chartData={chartData} />
-              </div>
+          {/* Charts */}
+          <div className="col-start-2 col-end-3 row-start-2 row-end-3">
+            <div className="bg-white h-full rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-2xl transition-shadow duration-300 p-3">
+              <DailyAnalytics chartData={chartData} />
             </div>
           </div>
         </div>

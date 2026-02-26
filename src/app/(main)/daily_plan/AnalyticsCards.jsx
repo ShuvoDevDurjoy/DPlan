@@ -54,8 +54,8 @@ const AnalyticsCards = ({ chartData }) => {
   ];
 
   return (
-    <div className="w-full">
-      <div className="w-full bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-2xl transition-shadow duration-300">
+    <div className="w-full h-full">
+      <div className="w-full h-full bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-2xl transition-shadow duration-300">
         <div className="bg-linear-to-r from-purple-500 via-purple-600 to-pink-600 p-3 text-white">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-white/20 backdrop-blur-sm rounded-lg">

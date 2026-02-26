@@ -1,6 +1,6 @@
-import connectDB from "@/db/connection";
-import DailyPlan from "@/models/dailyPlanModel";
-import Task from "@/models/task";
+import connectDB from "@/db/supabase_connection";
+import DailyPlan from "@/models/dailyPlan.model";
+import Task from "@/models/task.model";
 import { isValid } from "@/validations/check";
 import { jwtVerify } from "jose";
 

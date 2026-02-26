@@ -1,5 +1,5 @@
-import connectDB from "@/db/connection";
-import Mission from "@/models/missions";
+import connectDB from "@/db/supabase_connection";
+import Mission from "@/models/mission.model";
 import mongoose from "mongoose";
 import { isDate } from "util/types";
 import { isValid } from "@/validations/check";

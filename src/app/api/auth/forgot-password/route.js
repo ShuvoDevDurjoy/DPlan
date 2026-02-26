@@ -1,5 +1,5 @@
-import connectDB from "@/db/connection";
-import User from "@/models/userModel";
+import connectDB from "@/db/supabase_connection";
+import User from "@/models/user.model";
 import { generateVerificationToken } from "@/utils/generateToken";
 import { NextResponse } from "next/server";
 

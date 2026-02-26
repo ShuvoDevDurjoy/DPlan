@@ -1,5 +1,5 @@
-import connectDB from "@/db/connection";
-import Mission from "@/models/missions";
+import connectDB from "@/db/supabase_connection";
+import Mission from "@/models/mission.model";
 import { isValid } from "@/validations/check";
 import { jwtVerify } from "jose";
 import mongoose from "mongoose";

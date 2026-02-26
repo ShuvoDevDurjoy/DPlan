@@ -1,4 +1,4 @@
-import User from "@/models/userModel";
+import User from "@/models/user.model";
 import { hashPassword } from "@/utils/hash";
 import { NextResponse } from "next/server";
 

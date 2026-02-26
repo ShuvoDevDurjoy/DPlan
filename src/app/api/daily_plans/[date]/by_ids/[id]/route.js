@@ -1,8 +1,8 @@
-import DailyPlan from "@/models/dailyPlanModel";
+import DailyPlan from "@/models/dailyPlan.model";
 import mongoose from "mongoose";
 import { jwtVerify } from "jose";
-import connectDB from "@/db/connection";
-import Task from "@/models/task";
+import connectDB from "@/db/supabase_connection";
+import Task from "@/models/task.model";
 
 export async function PATCH(req, { params }) {
   try {

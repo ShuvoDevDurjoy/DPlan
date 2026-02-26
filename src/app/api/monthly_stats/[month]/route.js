@@ -1,5 +1,5 @@
-import connectDB from "@/db/connection";
-import DailyPlan from "@/models/dailyPlanModel";
+import connectDB from "@/db/supabase_connection";
+import DailyPlan from "@/models/dailyPlan.model";
 
 const getMontlyDailyPlanStats = async (month) => {
   try {

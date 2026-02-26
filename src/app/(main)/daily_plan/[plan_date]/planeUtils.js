@@ -19,17 +19,10 @@ function NormalizePlan(p) {
   try {
     if (!p) return false;
 
-    console.log("startTime : ", p["start_time"]);
-    console.log("endTime : ", p["end_time"]);
-
-    const start_time = p["start_time"] ? new Date(p["start_time"]) : null;
-    const end_time = p["end_time"] ? new Date(p["end_time"]) : null;
+    const start_time = p["start_time"] ? new Date(`${p.plan_date}T${p["start_time"]}`) : null;
+    const end_time = p["end_time"] ? new Date(`${p.plan_date}T${p["end_time"]}`) : null;
 
     const current_time = new Date();
-
-    console.log("current time: ", current_time);
-    console.log("Start time: ", start_time);
-    console.log("End Time: ", end_time);
 
     let plan_time_status = "ongoing";
 
@@ -51,8 +44,6 @@ function NormalizePlan(p) {
     const normalized_plan = {
       ...p,
       plan_time_status,
-      start_time: start_time_to_hhmm,
-      end_time: end_time_to_hhmm,
     };
 
     return normalized_plan;
@@ -75,11 +66,12 @@ function NormalizeDailyPlaneById(p, setTotalCount, setCompletedCount) {
   };
 
   p?.forEach((ind_element) => {
-    normalized.all_ids.push(ind_element._id);
+    normalized.all_ids.push(ind_element.id);
     const normalized_ind_element = NormalizePlan(ind_element);
     if(normalized_ind_element)
-    normalized.by_ids[ind_element._id] = normalized_ind_element;
+    normalized.by_ids[ind_element.id] = normalized_ind_element;
   });
+
 
   return normalized;
 }
@@ -97,7 +89,6 @@ async function getPlan(date) {
     }
     const response = await axios.get(`/api/daily_plans/${date}`);
 
-    console.log(response);
     if (response.data.success) {
       return response.data;
     }
@@ -170,11 +161,6 @@ const validatePlan = (plan_date, plan_data) => {
       return { success: false, message: "Title is required" };
     }
 
-    if(!plan_data.completed){
-      plan_data.completed = false;
-    }
-
-
     return {
       success: true,
       value: {
@@ -182,7 +168,7 @@ const validatePlan = (plan_date, plan_data) => {
         description: plan_data.description?.trim() || "", // Optional, defaults to empty string
         start_time: plan_data.start_time,
         end_time: plan_data.end_time,
-        completed: plan_data.completed || false
+        status: plan_data.status || 'false'
       }
     };
   } catch (e) {
@@ -196,13 +182,12 @@ const validatePlan = (plan_date, plan_data) => {
  */
 async function addPlan(plan_date, plan_data) {
   try {
-    console.log("Adding plan to database for date: ", plan_date);
-    console.log("Adding plan to database is: ", plan_data);
+
+    console.log("Adding new plan for plan date: ", plan_date, "and plan data : ", plan_data)
     
     // Validate plan data with plan_date
     const validation = validatePlan(plan_date, plan_data);
 
-    console.log('validation is: ', validation)
     if (!validation.success) {
       return {
         success: false,
@@ -210,17 +195,13 @@ async function addPlan(plan_date, plan_data) {
       };
     }
 
-    console.log("Validated plan: ", validation.value);
-
     // Send to API
     const response = await axios.post(`/api/daily_plans/${plan_date}`, validation.value);
 
     if (response.data.success) {
-      console.log("Plan added to database successfully");
-      console.log("VAlidation data from database is: ", response.data.data);
       return {
         success: true,
-        data: response.data.data,
+        data: response.data.task,
         message: "Plan added successfully"
       };
     }
@@ -244,8 +225,6 @@ async function addPlan(plan_date, plan_data) {
  */
 async function updatePlan(plan_id, plan_date, plan_data) {
   try {
-    console.log("Updating plan with ID: ", plan_id, " for date: ", plan_date);
-    console.log("And updating plan data is: ", plan_data);
     
     if (!plan_id) {
       return {
@@ -296,7 +275,7 @@ async function updatePlan(plan_id, plan_date, plan_data) {
 /**
  * Delete a plan by ID
  */
-const deletePlanById = async (plan_id) => {
+const deletePlanById = async (plan_date,plan_id) => {
   try {
     if (!plan_id) {
       return {
@@ -305,12 +284,9 @@ const deletePlanById = async (plan_id) => {
       };
     }
 
-    console.log("Deleting plan with ID: ", plan_id);
-
-    const response = await axios.delete(`/api/daily_plans/by_ids/${plan_id}`);
+    const response = await axios.delete(`/api/daily_plans/${plan_date}/by_ids/${plan_id}`);
 
     if (response.data.success) {
-      console.log("Plan deleted successfully");
       return {
         success: true,
         message: "Plan removed from database successfully",

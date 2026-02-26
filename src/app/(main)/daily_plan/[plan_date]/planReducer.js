@@ -53,7 +53,7 @@ export const planeReducer = (state, action) => {
     case Action.UPDATE_PLANE:
       return change(state, action.id, "title", action.value);
     case Action.UPDATE_PLANE_STATUS:
-      return change(state, action.id, "completed", action.value);
+      return change(state, action.id, "status", action.value);
     case Action.UPDATE_START_TIME:
       return change(state, action.id, "start_time", action.value);
     case Action.UPDATE_END_TIME:

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { MdArrowForward, MdArrowLeft, MdArrowRight } from "react-icons/md";
+import { MdArrowBack, MdArrowForward, MdArrowLeft, MdArrowRight } from "react-icons/md";
 
 const Calender = ({monthSelected, setMonthSelected}) => {
 
@@ -129,23 +129,22 @@ const Calender = ({monthSelected, setMonthSelected}) => {
   const monthIndex = parseInt(monthStr) - 1;
 
   return (
-    <div className="h-full flex flex-col gap-4 p-3 overflow-hidden">
+    <div className="h-full flex flex-col gap-4 overflow-hidden">
       {/* Header with Month/Year and Navigation */}
-      <div className="bg-linear-to-r from-blue-500 via-blue-600 to-blue-700 p-4 rounded-xl shadow-lg">
-        <div className="flex items-center justify-between gap-4 mb-4">
+      <div className="bg-gray-400 p-3 shadow-lg">
+        <div className="flex items-center justify-between gap-4">
           <button 
-            className="p-3 bg-white/20 hover:bg-white/30 rounded-lg transition-all duration-200 text-white hover:scale-110 transform" 
+            className="p-2 bg-white/20 hover:bg-white/30 cursor-pointer rounded-lg transition-all duration-200 text-white hover:scale-110 transform" 
             onClick={changeMonthPrev}
             aria-label="Previous month"
           >
-            <MdArrowLeft size={20} />
+            <MdArrowBack size={20} />
           </button>
           <div className="text-center flex-1">
-            <h2 className="text-white text-3xl font-bold">{months[monthIndex]}</h2>
-            <p className="text-blue-100 text-sm mt-1">{yearStr}</p>
+            <h2 className="text-white text-2xl font-bold">{months[monthIndex]} - {yearStr}</h2>
           </div>
           <input 
-            className="px-4 py-2 rounded-lg bg-white/20 text-white font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/50 transition-all" 
+            className="px-4 py-2 cursor-pointer rounded-lg bg-white/20 text-white font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/50 transition-all" 
             type="month" 
             min="2021-12" 
             max={`${year + 10}-12`} 
@@ -153,17 +152,17 @@ const Calender = ({monthSelected, setMonthSelected}) => {
             onChange={(e)=>{setMonthSelected(e.target.value)}} 
           />
           <button 
-            className="p-3 bg-white/20 hover:bg-white/30 rounded-lg transition-all duration-200 text-white hover:scale-110 transform" 
+            className="p-2 bg-white/20 hover:bg-white/30 rounded-lg cursor-pointer transition-all duration-200 text-white hover:scale-110 transform" 
             onClick={changeMonthNext}
             aria-label="Next month"
           >
-            <MdArrowRight size={20} />
+            <MdArrowForward size={20} />
           </button>
         </div>
       </div>
 
       {/* Calendar Grid */}
-      <div className="flex-1 flex flex-col gap-3 min-h-0">
+      <div className="flex-1 flex px-2 flex-col gap-3 min-h-0">
         {/* Weekday Headers Row */}
         <div className="grid grid-cols-7 gap-2">
           {weekDays.map((day, index) => (

@@ -35,6 +35,7 @@ const page = () => {
       if (!response.success) {
         return;
       }
+      console.log(response)
       const monthly_plan_stats = response.monthly_plan_stats;
       setChartData(monthly_plan_stats);
     } catch (e) {
@@ -44,9 +45,9 @@ const page = () => {
     }
   };
 
-  // useEffect(() => {
-  //   const result = fetchMonthlyStats(monthSelected);
-  // }, [montly_plan_stats, monthSelected]);
+  useEffect(() => {
+    const result = fetchMonthlyStats(monthSelected);
+  }, [montly_plan_stats, monthSelected]);
 
   return (
     <div className="w-full h-full flex flex-col gap-3 bg-linear-to-br from-gray-50 via-white to-blue-50 overflow-y-auto custom-scrollbar">
@@ -63,12 +64,12 @@ const page = () => {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 px-3 pt-8">
-        <div className="overflow-hidden grid grid-cols-1 grid-rows-2 lg:grid-cols-2 gap-3 max-w-7xl mx-auto">
+      <div className="flex-1 px-6 pt-8">
+        <div className="overflow-hidden grid grid-cols-2 grid-rows-2 lg:grid-cols-2 gap-3 max-w-7xl mx-auto">
           {/* Left Column - Calendar */}
-          <div className="flex rounded-2xl col-start-1 col-end-2 row-start-1 row-end-3 bg-linear-to-r from-pink-600 via-purple-600 to-purple-500 flex-col">
+          <div className="flex rounded-2xl col-start-1 col-end-2 row-start-1 row-end-3 bg-gray-200 flex-col">
             <div className="flex items-center gap-3 p-3">
-              <div className="p-3 bg-linear-to-br from-blue-500 to-blue-600 rounded-xl text-white shadow-lg">
+              <div className="p-3  rounded-xl bg-blue-200 text-white shadow-lg">
                 <MdCalendarMonth size={24} />
               </div>
               <div>
@@ -103,7 +104,7 @@ const page = () => {
         {/* Bottom Section - Monthly Stats */}
         <div className="max-w-7xl mt-3 mx-auto">
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-2xl transition-shadow duration-300 p-6">
-            <MonthlyStats chartData={chartData} />
+            {/* <MonthlyStats chartData={chartData} /> */}
           </div>
         </div>
       </div>

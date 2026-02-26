@@ -56,14 +56,14 @@ const AnalyticsCards = ({ chartData }) => {
   return (
     <div className="w-full h-full">
       <div className="w-full h-full bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-2xl transition-shadow duration-300">
-        <div className="bg-linear-to-r from-purple-500 via-purple-600 to-pink-600 p-3 text-white">
+        <div className="bg-linear-to-r from-gray-300 to-gray-400 p-3 text-gray-700">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 backdrop-blur-sm rounded-lg">
+            <div className="p-2 bg-purple-300 backdrop-blur-sm rounded-lg">
               <MdAnalytics size={20} />
             </div>
             <div>
-              <h2 className="text-xl font-bold">Monthly Statistics</h2>
-              <p className="text-purple-100 text-sm">Overview of your planning progress</p>
+              <h2 className="text-2xl font-bold">Monthly Statistics</h2>
+              <p className="text-sm">Overview of your planning progress</p>
             </div>
           </div>
         </div>
@@ -74,7 +74,7 @@ const AnalyticsCards = ({ chartData }) => {
               return (
                 <div
                   key={idx}
-                  className={`${stat.light} rounded-xl p-5 border-2 border-gray-200/50 hover:shadow-lg transition-all duration-300 group cursor-default hover:scale-105 transform`}
+                  className={`${stat.light} rounded-xl p-5 border-2 border-gray-200/50 hover:shadow-md hover:duration-200 transition-all duration-200 group cursor-default transform transition-all`}
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>

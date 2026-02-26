@@ -48,7 +48,7 @@ const DailyAnalytics = ({chartData}) => {
   return (
     <div className="w-full flex flex-col">
       {/* Bar Chart - Daily Breakdown */}
-      <div className="bg-linear-to-br from-emerald-50 via-white to-teal-50 rounded-2xl p-6 border-2 border-emerald-200/50 shadow-lg hover:shadow-xl transition-shadow">
+      <div className="bg-linear-to-br from-emerald-50 via-white to-teal-50 rounded-2xl p-3 border-2 border-emerald-200/50 shadow-lg hover:shadow-xl transition-shadow">
         <div className="flex items-center gap-3 mb-3">
           <div className="w-1 h-8 bg-linear-to-b from-emerald-500 to-emerald-600 rounded-full"></div>
           <div>
@@ -57,7 +57,7 @@ const DailyAnalytics = ({chartData}) => {
           </div>
         </div>
         <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 10 }}>
+          <BarChart data={chartData} margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
             <XAxis dataKey="day" tick={{ fontSize: 12 }} stroke="#9ca3af" />
             <YAxis tick={{ fontSize: 12 }} stroke="#9ca3af" />

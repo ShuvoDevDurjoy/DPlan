@@ -30,6 +30,9 @@ const PlaneView = ({
     deletePlan,
   } = usePlanReducer(initial_state, setTotalPlan, setCompletedPlan);
 
+  const isToday =
+    new Date().toDateString() === new Date(plane_date).toDateString();
+
   const [updatePlaneVisible, setUpdatePlaneVisible] = useState(false);
   const [addPlanVisible, setAddPlanVisible] = useState(false);
   const [updatePlanId, setUpdatePlanId] = useState(null);
@@ -56,7 +59,7 @@ const PlaneView = ({
       let completedPlanCount = 0;
       if (plane && plane.by_ids) {
         Object.entries(plane.by_ids).forEach(([key, val]) => {
-          if (val.completed) {
+          if (val.status) {
             completedPlanCount++;
           }
         });
@@ -128,12 +131,14 @@ const PlaneView = ({
 
           {/* Content */}
           <div className="relative overflow-y-auto flex-1 custom-scrollbar">
-            <Filter
+            {
+              isToday && <Filter
               filter={filter}
               timeFilter={timefilter}
               setFilter={setFilter}
               setTimefilter={setTimefilter}
             ></Filter>
+            }
             <div className="flex flex-col p-6 gap-4">
               <IndividualPlane
                 plan={plane}

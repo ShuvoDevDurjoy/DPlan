@@ -1,24 +1,12 @@
-import DailyPlan from "@/models/dailyPlan.model";
 import mongoose from "mongoose";
 import { jwtVerify } from "jose";
-import connectDB from "@/db/supabase_connection";
-import Task from "@/models/task.model";
+import { supabase } from "@/db/supabase_connection";
 
 export async function PATCH(req, { params }) {
   try {
-    await connectDB();
 
     const { date, id } = await params;
 
-    // 1️⃣ Validate task ID
-    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
-      return Response.json(
-        { success: false, message: "Invalid task ID" },
-        { status: 400 },
-      );
-    }
-
-    // 2️⃣ Verify token
     const token = req.cookies.get("token")?.value;
     if (!token) {
       return Response.json(
@@ -39,12 +27,8 @@ export async function PATCH(req, { params }) {
       );
     }
 
-    const [year, month, day] = date.split("-").map(Number);
-    const baseDate = new Date(Date.UTC(year, month - 1, day));
-
-    // 4️⃣ Parse body
     const body = await req.json();
-    const { title, description = "", start_time, end_time, completed } = body;
+    const { title, description = "", start_time, end_time, status } = body;
 
     // 5️⃣ Validate title
     if (!title || typeof title !== "string") {
@@ -78,44 +62,28 @@ export async function PATCH(req, { params }) {
     let startTime = null;
     let endTime = null;
 
-    // 7️⃣ Convert times only if provided & non-empty
-    if (start_time?.trim()) {
-      const [startHour, startMin] = start_time.split(":").map(Number);
-      startTime = new Date(baseDate);
-      startTime.setUTCHours(startHour, startMin, 0, 0);
-    }
-
-    if (end_time?.trim()) {
-      const [endHour, endMin] = end_time.split(":").map(Number);
-      endTime = new Date(baseDate);
-      endTime.setUTCHours(endHour, endMin, 0, 0);
-    }
-
-    // 8️⃣ Validate time order ONLY if both exist
-    if (startTime && endTime && startTime >= endTime) {
-      return Response.json(
-        { success: false, message: "start_time must be before end_time" },
-        { status: 400 },
-      );
-    }
-
-    // 9️⃣ Build update object (only include time fields if provided)
     const updateData = {
       title,
       description,
-      completed: Boolean(completed),
+      status
     };
 
-    if (start_time !== undefined) updateData.start_time = startTime;
-    if (end_time !== undefined) updateData.end_time = endTime;
+    if (start_time !== undefined) updateData.start_time = start_time;
+    if (end_time !== undefined) updateData.end_time = end_time;
+
+    // console.log(updateData)
+
+    // // 🔟 Update task
+    // const updatedTask = await Task.findByIdAndUpdate(id, updateData, {
+    //   new: true,
+    //   runValidators: true,
+    // });
 
     console.log(updateData)
 
-    // 🔟 Update task
-    const updatedTask = await Task.findByIdAndUpdate(id, updateData, {
-      new: true,
-      runValidators: true,
-    });
+    const { data: updatedTask, error } = await supabase.from('plans').update({
+      ...updateData
+    }).eq("id", id).select().single();
 
     if (!updatedTask) {
       return Response.json(
@@ -143,40 +111,47 @@ export async function PATCH(req, { params }) {
 
 
 export async function DELETE(req, { params }) {
-    try {
-        await connectDB();
+  try {
 
-        console.log("This is deleting");
 
-        const { id } = await params;
+    const { id } = await params;
 
-        if (!id || !mongoose.Types.ObjectId.isValid(id)) {
-            return Response.json({
-                success: false,
-                message: "Invalid Request, Please provide a valid id"
-            }, { status: 400 });
-        }
+    const { data: deleted_plan, error } = await supabase
+      .from('plans')
+      .delete()
+      .eq("id", id)
+      .select()
+      .single();
+      console.log("deleting")
 
-        const deleted_plan = await DailyPlan.findByIdAndDelete(id);
 
-        if (!deleted_plan) {
-            return Response.json({
-                success: false,
-                message: "Plan not found"
-            }, { status: 404 });
-        }
-
-        return Response.json({
-            success: true,
-            message: "Plan deleted successfully",
-            data: deleted_plan
-        }, { status: 200 });
-
-    } catch(e) {
-        console.error("Error in DELETE /api/daily_plans/by_ids/[id]:", e);
-        return Response.json({
-            success: false,
-            message: "Internal server error"
-        }, { status: 500 });
+    if (error) {
+      return Response.json({
+        success: false,
+        message: "Failed to delete this plan"
+      }, { status: 400 });
     }
+
+    console.log("deleted plan is: ", deleted_plan)
+
+    if (!deleted_plan) {
+      return Response.json({
+        success: false,
+        message: "Plan not found"
+      }, { status: 404 });
+    }
+
+    return Response.json({
+      success: true,
+      message: "Plan deleted successfully",
+      data: deleted_plan
+    }, { status: 200 });
+
+  } catch (e) {
+    console.error("Error in DELETE /api/daily_plans/by_ids/[id]:", e);
+    return Response.json({
+      success: false,
+      message: "Internal server error"
+    }, { status: 500 });
+  }
 }

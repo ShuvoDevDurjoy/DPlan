@@ -76,7 +76,7 @@ export const usePlanReducer = (
     const ch_status = !value;
     console.log("Changing status object is: ", state.by_ids[id])
     // dispatcher({action_type: Action.UPDATE_PLANE_STATUS,id: id,value: ch_status});
-    const success = await applyChanges(state, id, plan_date, "completed", ch_status);
+    const success = await applyChanges(state, id, plan_date, "status", ch_status);
     if (success) {
       dispatcher({ action_type: Action.UPDATE_PLANE_STATUS, id: id, value: ch_status });
     }
@@ -102,9 +102,9 @@ export const usePlanReducer = (
     
   }
 
-  const deletePlan = async (plan_id) => {
+  const deletePlan = async (plan_date, plan_id) => {
     try {
-      const response = await deletePlanById(plan_id);
+      const response = await deletePlanById(plan_date, plan_id);
 
       if (response.success) {
         dispatcher({ action_type: Action.DELETE_PLAN, id: plan_id });

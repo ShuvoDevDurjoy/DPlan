@@ -1,12 +1,10 @@
-import connectDB from "@/db/supabase_connection";
-import DailyPlan from "@/models/dailyPlan.model";
-import Task from "@/models/task.model";
+
+import { supabase } from "@/db/supabase_connection";
 import { isValid } from "@/validations/check";
 import { jwtVerify } from "jose";
 
 export async function GET(req, { params }) {
   try {
-    await connectDB();
 
     const { date } = await params; // "YYYY-MM-DD"
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -38,14 +36,17 @@ export async function GET(req, { params }) {
     console.log("normalized plan date:", planDate.toISOString());
 
     // 3️⃣ Find daily plan and populate tasks
-    const dailyPlan = await DailyPlan.findOne({
-      user_id,
-      date: planDate,
-    }).populate({
-      path: "tasks",
-      options: { sort: { start_time: 1 } },
-    });
+    // const dailyPlan = await DailyPlan.findOne({
+    //   user_id,
+    //   date: planDate,
+    // }).populate({
+    //   path: "tasks",
+    //   options: { sort: { start_time: 1 } },
+    // });
 
+    const { data: dailyPlan, error } = await supabase.from("plans").select("id, user_id, title, description, plan_date, start_time, end_time, status, milestone_id").eq("user_id", user_id).eq('plan_date', date).is("milestone_id", null);
+
+    console.log(dailyPlan)
     if (!dailyPlan) {
       return Response.json(
         {
@@ -61,8 +62,8 @@ export async function GET(req, { params }) {
     return Response.json({
       success: true,
       date,
-      count: dailyPlan.tasks.length,
-      tasks: dailyPlan.tasks,
+      count: dailyPlan.length,
+      tasks: dailyPlan,
     });
   } catch (e) {
     console.error("GET /daily_plans/:date error:", e);
@@ -90,19 +91,9 @@ export async function POST(req, { params }) {
     const { payload } = await jwtVerify(token, secret);
     const user_id = payload.id;
 
-    // Connect to DB
-    await connectDB();
 
     // Get date from route param
-    const { date } = await params; // "2026-01-31"
-    const planDate = new Date(date);
-
-    if (isNaN(planDate.getTime())) {
-      return Response.json(
-        { success: false, message: "Invalid date format" },
-        { status: 400 },
-      );
-    }
+    const { date } = await params;
 
     // 4️⃣ Parse body
     const body = await req.json();
@@ -134,66 +125,39 @@ export async function POST(req, { params }) {
       d.setHours(hours, minutes, 0, 0);
       return d;
     };
-
-    const startTime = makeTime(planDate, start_time);
-    const endTime = makeTime(planDate, end_time);
-
-    if (start_time && !startTime) {
-      return Response.json(
-        {
-          success: false,
-          message: "Invalid start_time format (HH:mm required)",
-        },
-        { status: 400 },
-      );
+    const inserting_elem = {
+      user_id: user_id, 
+      title: title, 
+      description: description, 
+      plan_date: date, 
+      start_time: start_time, 
+      end_time: end_time
     }
 
-    if (end_time && !endTime) {
-      return Response.json(
-        { success: false, message: "Invalid end_time format (HH:mm required)" },
-        { status: 400 },
-      );
+    console.log(inserting_elem)
+
+    const {data: newTask, error} = await supabase.from('plans').insert({
+      user_id: user_id,
+      title: title, 
+      description: description, 
+      plan_date: date, 
+      start_time: start_time || null, 
+      end_time: end_time || null
+    }).select().single();
+
+    if(error){
+      console.log(error)
+      return Response.json({
+        success: false, 
+        message: "failed to add plan into database"
+      }, {status: 400})
     }
 
-    if (startTime && endTime && startTime > endTime) {
-      return Response.json(
-        { success: false, message: "start_time cannot be after end_time" },
-        { status: 400 },
-      );
-    }
-
-    // 7️⃣ Create the task
-    const newTask = await Task.create({
-      title,
-      description,
-      start_time: startTime,
-      end_time: endTime,
-    });
-
-    // 8️⃣ Find or create daily plan
-    let dailyPlan = await DailyPlan.findOne({
-      user_id,
-      date: planDate,
-    });
-
-    if (!dailyPlan) {
-      dailyPlan = await DailyPlan.create({
-        user_id,
-        date: planDate,
-        tasks: [newTask._id],
-      });
-    } else {
-      dailyPlan.tasks.push(newTask._id);
-      await dailyPlan.save();
-    }
-
-    // 9️⃣ Success response
     return Response.json(
       {
         success: true,
         message: "Task added to daily plan",
         task: newTask,
-        daily_plan: dailyPlan,
       },
       { status: 201 },
     );

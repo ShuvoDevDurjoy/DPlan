@@ -8,19 +8,24 @@ export const normalize_montly_stats = (data, date) => {
 
         const daysInMonth = new Date(year, month, 0).getDate();
 
+
         //reduce the array by the id
         const reduced_data = data.reduce((acc, curr) => {
-            acc[curr._id] = curr;
+            console.log(curr.day)
+            acc[curr.day] = {id: curr.day, completedCount: curr.completedCount, unCompletedCount: curr.unCompletedCount, total: curr.completedCount + curr.unCompletedCount, ratio: 0};
             curr.ratio  = curr.completedCount / (curr.completedCount + curr.unCompletedCount);
+            curr.total = curr.completedCount + curr.unCompletedCount
             return acc;
         }, {});
+
 
         for (let i = 1; i <= daysInMonth; i++) {
             if(!reduced_data[i]) {
                 reduced_data[i] = {
-                    _id: i,
+                    id: i,
                     completedCount: 0,
                     unCompletedCount: 0,
+                    total: 0,
                     ratio: 0
                 }
             }
@@ -50,16 +55,17 @@ export const getNormalizedChartData = (monthly_plan_stats, monthSelected) => {
             return [];
         }
 
+        
         // Convert normalized object to array for recharts
         const dataArray = Object.entries(normalized).map(([key, value]) => ({
-            day: value._id,
+            day: value.id,
             completed: value.completedCount,
             uncompleted: value.unCompletedCount,
-            total: value.completedCount + value.unCompletedCount,
+            total: value.total,
             ratio: parseFloat((value.ratio * 100).toFixed(1)),
             completionRatio: value.ratio
         }));
-
+        
         return dataArray;
     } catch (e) {
         console.error("Error in getNormalizedChartData:", e);
@@ -75,7 +81,6 @@ export const getMonthlyStatChartData = async(month) => {
                 success: false
             }
         }
-
 
         const monthly_plan_stats = getNormalizedChartData(response.data.monthly_plan_stats, month);
 

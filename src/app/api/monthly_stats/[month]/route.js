@@ -1,9 +1,9 @@
-import connectDB from "@/db/supabase_connection";
-import DailyPlan from "@/models/dailyPlan.model";
+import { supabase } from "@/db/supabase_connection";
+import { jwtVerify } from "jose";
 
-const getMontlyDailyPlanStats = async (month) => {
+const getMonthlyDailyPlanStats = async (month, user_id) => {
   try {
-    // Parse month in format YYYY-MM
+    // Expecting YYYY-MM
     const [year, monthNum] = month.split("-");
 
     if (!year || !monthNum) {
@@ -13,10 +13,8 @@ const getMontlyDailyPlanStats = async (month) => {
       };
     }
 
-    const yearNum = parseInt(year);
     const monthNumber = parseInt(monthNum);
 
-    // Validate month range
     if (monthNumber < 1 || monthNumber > 12) {
       return {
         success: false,
@@ -24,67 +22,61 @@ const getMontlyDailyPlanStats = async (month) => {
       };
     }
 
-    // Get first and last day of the month
-    const firstDay = new Date(Date.UTC(yearNum, monthNumber - 1, 1));
+    // First and last day of month
+    const firstDay = `${year}-${monthNum}-01`;
+
     const lastDay = new Date(
-      Date.UTC(yearNum, monthNumber, 0, 23, 59, 59, 999),
+      Date.UTC(parseInt(year), monthNumber, 0)
+    )
+      .toISOString()
+      .split("T")[0];
+
+    // Fetch plans from Supabase
+    const { data, error } = await supabase
+      .from("plans")
+      .select("id, plan_date, status")
+      .eq("user_id", user_id)
+      .gte("plan_date", firstDay)
+      .lte("plan_date", lastDay);
+
+    if (error) {
+      console.log(error);
+      return { success: false };
+    }
+
+    // Group by day (JS aggregation)
+    const statsMap = {};
+
+    data.forEach((plan) => {
+      const day = new Date(plan.plan_date).getDate();
+
+      if (!statsMap[day]) {
+        statsMap[day] = {
+          day,
+          completedCount: 0,
+          unCompletedCount: 0,
+        };
+      }
+
+      if (plan.status) {
+        statsMap[day].completedCount += 1;
+      } else {
+        statsMap[day].unCompletedCount += 1;
+      }
+    });
+
+    const result = Object.values(statsMap).sort(
+      (a, b) => a.day - b.day
     );
 
-    console.log("Fetching stats for month:", month);
-    console.log("Date range:", firstDay, "to", lastDay);
+    console.log('result', result)
 
-    // Query database for plans in the given month
-    const plans = await DailyPlan.aggregate([
-      {
-        $match: {
-          start_time: {
-            $gte: firstDay,
-            $lte: lastDay,
-          },
-        },
-      },
-      {
-        $group: {
-          _id: {
-            $dayOfMonth: {
-              $dateTrunc: {
-                date: "$start_time",
-                unit: "day",
-              },
-            }
-          },
-          completedCount: {
-            $sum: {
-              $cond: [{ $eq: ["$status", "completed"] }, 1, 0],
-            },
-          },
-          unCompletedCount: {
-            $sum: {
-              $cond: [{ $eq: ["$status", "not-completed"] }, 1, 0],
-            },
-          },
-        },
-      },
-      {
-        $sort: {
-          _id: 1,
-        },
-      },
-    ]);
-      if (plans) {
-          return {
-              success: true,
-              data: [
-                  ...plans
-              ]
-          }
-      }
-
-      return {
-          success: false
-      }
+    return {
+      success: true,
+      data: result,
+    };
   } catch (e) {
-    console.log("Error in getMontlyDailyPlanStats:", e);
+    console.log("Error in getMonthlyDailyPlanStats:", e);
     return {
       success: false,
       message: "Error fetching monthly stats",
@@ -92,36 +84,47 @@ const getMontlyDailyPlanStats = async (month) => {
   }
 };
 
+
 export async function GET(req, { params }) {
   try {
-    await connectDB();
-
     const { month } = await params;
+    const { searchParams } = new URL(req.url);
+    const token = req.cookies.get("token")?.value;
+        if (!token) {
+          return Response.json(
+            { success: false, message: "Unauthorized" },
+            { status: 401 },
+          );
+        }
+    
+        const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+        const { payload } = await jwtVerify(token, secret);
+        const user_id = payload.id;
 
-    if (!month) {
+    if (!month || !user_id) {
       return Response.json(
         {
           success: false,
-          message: "Month parameter is required (format: YYYY-MM)",
+          message: "Month (YYYY-MM) and user_id required",
         },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
-    const result = await getMontlyDailyPlanStats(month);
+    const result = await getMonthlyDailyPlanStats(month, user_id);
 
-      return Response.json({
-          success: true, 
-          monthly_plan_stats: result.success? result.data: []
-      })
+    return Response.json({
+      success: true,
+      monthly_plan_stats: result.success ? result.data : [],
+    });
   } catch (e) {
-    console.log("Error in GET /api/monthly_stats/[month]:", e);
+    console.log("Error:", e);
     return Response.json(
       {
         success: false,
         message: "Internal server error",
       },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
